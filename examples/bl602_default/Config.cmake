@@ -39,6 +39,7 @@ set(TEMPLATES_LIST
         i2c
         lifetime
         machine_timer
+        pin_int
         pwm
         serial
         serial_dma

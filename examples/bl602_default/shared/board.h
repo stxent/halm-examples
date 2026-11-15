@@ -9,6 +9,8 @@
 /*----------------------------------------------------------------------------*/
 #include <halm/pin.h>
 /*----------------------------------------------------------------------------*/
+#define BOARD_BUTTON      PIN(0, 8)
+#define BOARD_BUTTON_INV  false
 #define BOARD_LED_0       PIN(0, 3)
 #define BOARD_LED         BOARD_LED_0
 #define BOARD_LED_INV     false
@@ -19,6 +21,7 @@
 #define BOARD_UART_BUFFER 128
 /*----------------------------------------------------------------------------*/
 struct Interface;
+struct Interrupt;
 struct Timer;
 struct Timer64;
 
@@ -32,6 +35,7 @@ struct PwmPackage
 /*----------------------------------------------------------------------------*/
 void boardSetupClockExt(void);
 void boardSetupClockPll(void);
+struct Interrupt *boardSetupButton(void);
 struct Interface *boardSetupI2C(void);
 struct PwmPackage boardSetupPwm(bool);
 struct Interface *boardSetupSerial(void);

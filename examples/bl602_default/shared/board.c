@@ -9,6 +9,7 @@
 #include <halm/platform/bouffalo/clocking.h>
 #include <halm/platform/bouffalo/gptimer.h>
 #include <halm/platform/bouffalo/i2c.h>
+#include <halm/platform/bouffalo/pin_int.h>
 #include <halm/platform/bouffalo/pwm.h>
 #include <halm/platform/bouffalo/serial.h>
 #include <halm/platform/bouffalo/serial_dma.h>
@@ -74,6 +75,19 @@ void boardSetupClockPll(void)
   clockEnable(MainClock, &mainClockConfigPll);
   clockEnable(FlashClock, &flashClockConfigPll);
   clockEnable(SocClock, &socClockConfig);
+}
+/*----------------------------------------------------------------------------*/
+struct Interrupt *boardSetupButton(void)
+{
+  static const struct PinIntConfig buttonIntConfig = {
+      .pin = BOARD_BUTTON,
+      .event = BOARD_BUTTON_INV ? INPUT_FALLING : INPUT_RISING,
+      .pull = BOARD_BUTTON_INV ? PIN_PULLUP : PIN_PULLDOWN
+  };
+
+  struct Interrupt * const interrupt = init(PinInt, &buttonIntConfig);
+  assert(interrupt != nullptr);
+  return interrupt;
 }
 /*----------------------------------------------------------------------------*/
 struct Interface *boardSetupI2C(void)
