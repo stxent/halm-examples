@@ -34,6 +34,7 @@ set(TEMPLATES_LIST
         dma_memcopy
         flash
         i2c
+        i2c_scan
         i2s_echo
         i2s_tone
         memory_sram=external_memory:MEMORY_SUFFIX=SRAM
@@ -44,6 +45,7 @@ set(TEMPLATES_LIST
         serial
         serial_dma
         spi
+        swo
         systick
         tickless_factory
         timer

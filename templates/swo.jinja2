@@ -1,0 +1,63 @@
+/*
+ * {{group.name}}/{{group.alias}}/main.c
+ * Automatically generated file
+ */
+
+#include "board.h"
+#include <halm/core/cortex/systick.h>
+#include <xcore/interface.h>
+#include <assert.h>
+#include <stdio.h>
+/*----------------------------------------------------------------------------*/
+static void onTimerOverflow(void *argument)
+{
+  *(bool *)argument = true;
+}
+/*----------------------------------------------------------------------------*/
+int main(void)
+{
+  static const uint32_t testSwoRate = 115200;
+
+  [[maybe_unused]] enum Result res;
+  unsigned int iteration = 0;
+  bool event = false;
+
+  boardSetupClockExt();
+
+  const struct Pin led = pinInit(BOARD_LED);
+  pinOutput(led, BOARD_LED_INV);
+
+  struct Interface * const swo = boardSetupSwo();
+  assert(swo != nullptr);
+  res = ifSetParam(swo, IF_RATE, &testSwoRate);
+  assert(res == E_OK);
+
+  struct Timer * const timer = init(SysTick, nullptr);
+  assert(timer != nullptr);
+
+  /*
+   * Core frequency and SysTick resolution must be kept in mind
+   * when configuring timer overflow.
+   */
+  timerSetOverflow(timer, timerGetFrequency(timer) / 200);
+  timerSetCallback(timer, onTimerOverflow, &event);
+  timerEnable(timer);
+
+  while (1)
+  {
+    while (!event)
+      barrier();
+    event = false;
+
+    if ((++iteration % 100) == 0)
+    {
+      char message[20];
+      const size_t length = sprintf(message, "SWO: %u\r\n", iteration / 100);
+
+      ifWrite(swo, message, length);
+      pinToggle(led);
+    }
+  }
+
+  return 0;
+}

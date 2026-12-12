@@ -150,6 +150,7 @@ struct Interface *boardSetupSpiDma(void);
 struct Interface *boardSetupSpiDma0(void);
 struct Interface *boardSetupSpiDma1(void);
 struct Interface *boardSetupSpim(struct Timer *);
+struct Interface *boardSetupSwo(void);
 struct Timer *boardSetupTimer(void);
 struct Timer *boardSetupTimer0(void);
 struct Timer *boardSetupTimer3(void);

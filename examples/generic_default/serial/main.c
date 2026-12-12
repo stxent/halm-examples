@@ -10,22 +10,22 @@
 #include <uv.h>
 #include <stdlib.h>
 /*----------------------------------------------------------------------------*/
-#define DEFAULT_PORT     "/tmp/ttySerialTest"
-#define INCORRECT_PORT   "/tmp/ttyIncorrectTest"
+#define DEFAULT_PORT    "/tmp/ttySerialTest"
+#define INCORRECT_PORT  "/tmp/ttyIncorrectTest"
 
-#define MAX_ITERATIONS   10
-#define MESSAGE_SIZE     16
-#define PORT_RATE        19200
-#define RX_QUEUE_SIZE    2048
-#define DRAIN_CHUNK      64
-#define DRAIN_WAIT_MS    50
-#define FLOOD_SIZE       (RX_QUEUE_SIZE + 64)
-#define FLOOD_WAIT_MS    (1000 * FLOOD_SIZE / (PORT_RATE / 10))
-#define RX_WAIT_MS       300
+#define MAX_ITERATIONS  10
+#define MESSAGE_SIZE    16
+#define PORT_RATE       19200
+#define RX_QUEUE_SIZE   2048
+#define DRAIN_CHUNK     64
+#define DRAIN_WAIT_MS   50
+#define FLOOD_SIZE      (RX_QUEUE_SIZE + 64)
+#define FLOOD_WAIT_MS   (1000 * FLOOD_SIZE / (PORT_RATE / 10))
+#define RX_WAIT_MS      300
 /*----------------------------------------------------------------------------*/
 static const char *serialPortName = nullptr;
 /*----------------------------------------------------------------------------*/
-static void buildMessage(char *, uint32_t);
+static void buildMessage(char *, unsigned int);
 static void closeSerialPort(struct Interface *);
 static void drainBuffer(struct Interface *);
 static void onSerialData(void *);
@@ -34,9 +34,9 @@ static struct Interface *openSerialPortConfig(const char *, enum SerialParity);
 static const char *resolvePortName(int, char *[]);
 static bool waitForData(struct Interface *, size_t, uint64_t);
 /*----------------------------------------------------------------------------*/
-static void buildMessage(char *buffer, uint32_t iteration)
+static void buildMessage(char *buffer, unsigned int iteration)
 {
-  sprintf(buffer, "Test %09u\r\n", (unsigned int)iteration);
+  sprintf(buffer, "Test %09u\r\n", iteration);
 }
 /*----------------------------------------------------------------------------*/
 static void closeSerialPort(struct Interface *serial)
@@ -235,6 +235,41 @@ START_TEST(testParityConfiguration)
 }
 END_TEST
 /*----------------------------------------------------------------------------*/
+START_TEST(testParityRuntimeConfiguration)
+{
+  static const uint8_t parityList[3] = {
+      SERIAL_PARITY_NONE,
+      SERIAL_PARITY_ODD,
+      SERIAL_PARITY_EVEN
+  };
+
+  struct Interface * const serial = openSerialPort(serialPortName);
+  char rxBuffer[MESSAGE_SIZE];
+  char txBuffer[MESSAGE_SIZE + 1];
+
+  for (size_t i = 0; i < ARRAY_SIZE(parityList); ++i)
+  {
+    uint8_t parity = SERIAL_PARITY_ODD;
+
+    ck_assert_uint_eq(ifSetParam(serial, IF_SERIAL_PARITY, &parityList[i]),
+        E_OK);
+    ck_assert_uint_eq(ifGetParam(serial, IF_SERIAL_PARITY, &parity), E_OK);
+    /* A pty device discards the parity flag and reports no parity */
+    ck_assert_uint_eq(parity, SERIAL_PARITY_NONE);
+
+    /* Terminal configuration must survive the parity update */
+    buildMessage(txBuffer, i);
+    ck_assert_uint_eq(ifWrite(serial, txBuffer, MESSAGE_SIZE), MESSAGE_SIZE);
+    ck_assert(waitForData(serial, MESSAGE_SIZE, RX_WAIT_MS));
+    ck_assert_uint_eq(ifRead(serial, rxBuffer, MESSAGE_SIZE), MESSAGE_SIZE);
+    ck_assert_mem_eq(rxBuffer, txBuffer, MESSAGE_SIZE);
+  }
+
+  drainBuffer(serial);
+  closeSerialPort(serial);
+}
+END_TEST
+/*----------------------------------------------------------------------------*/
 START_TEST(testQueueOccupancy)
 {
   struct Interface * const serial = openSerialPort(serialPortName);
@@ -306,7 +341,7 @@ START_TEST(testRepeatedExchanges)
   char rxBuffer[MESSAGE_SIZE];
   char txBuffer[MESSAGE_SIZE + 1];
 
-  for (uint32_t iteration = 0; iteration < MAX_ITERATIONS; ++iteration)
+  for (unsigned int iteration = 0; iteration < MAX_ITERATIONS; ++iteration)
   {
     buildMessage(txBuffer, iteration);
     ck_assert_uint_eq(ifWrite(serial, txBuffer, MESSAGE_SIZE), MESSAGE_SIZE);
@@ -351,6 +386,7 @@ int main(int argc, char *argv[])
   tcase_add_test(testcase, testInitFailure);
   tcase_add_test(testcase, testModeLineParameters);
   tcase_add_test(testcase, testParityConfiguration);
+  tcase_add_test(testcase, testParityRuntimeConfiguration);
   tcase_add_test(testcase, testQueueOccupancy);
   tcase_add_test(testcase, testRateConfiguration);
   tcase_add_test(testcase, testRepeatedExchanges);

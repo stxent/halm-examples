@@ -70,6 +70,7 @@ set(TEMPLATES_LIST
         eeprom
         flash
         i2c
+        i2c_scan
         i2c_slave
         i2c_test
         i2s_echo
@@ -89,6 +90,7 @@ set(TEMPLATES_LIST
         spi
         spi_dma=spi:SPI_DMA=true
         spim
+        swo
         systick
         timer
         timer_alarm=timer:TIMER_SUFFIX=Alarm

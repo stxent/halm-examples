@@ -113,6 +113,7 @@ struct Interface *boardSetupSpi(void);
 struct Interface *boardSetupSpi1(void);
 struct Interface *boardSetupSpi2(void);
 struct Interface *boardSetupSpiSdio(void);
+struct Interface *boardSetupSwo(void);
 struct Timer *boardSetupTimer(void);
 struct Timer *boardSetupTimerAux(void);
 struct Timer *boardSetupTimer2(void);

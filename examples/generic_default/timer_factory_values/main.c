@@ -11,11 +11,11 @@
 #include <uv.h>
 #include <stdlib.h>
 /*----------------------------------------------------------------------------*/
-#define MAX_ITERATIONS   10
-#define PERIOD_A         100
-#define PERIOD_B         40
-#define PERIOD_C         79
-#define WAIT_TIMEOUT_MS  5000
+#define MAX_ITERATIONS    10
+#define PERIOD_A          100
+#define PERIOD_B          40
+#define PERIOD_C          79
+#define WAIT_TIMEOUT_MS   5000
 /*----------------------------------------------------------------------------*/
 struct Context
 {

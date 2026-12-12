@@ -5,6 +5,7 @@
  */
 
 #include "board.h"
+#include <halm/core/cortex/swo.h>
 #include <halm/platform/stm32/adc.h>
 #include <halm/platform/stm32/adc_dma.h>
 #include <halm/platform/stm32/can.h>
@@ -470,6 +471,17 @@ struct Interface *boardSetupSpi2(void)
   };
 
   struct Interface * const interface = init(Spi, &spiConfig);
+  assert(interface != nullptr);
+  return interface;
+}
+/*----------------------------------------------------------------------------*/
+struct Interface *boardSetupSwo()
+{
+  const struct SwoConfig swoConfig = {
+      .rate = 1000000
+  };
+
+  struct Interface * const interface = init(Swo, &swoConfig);
   assert(interface != nullptr);
   return interface;
 }

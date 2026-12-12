@@ -7,6 +7,10 @@
 #include <halm/delay.h>
 #include <halm/watchdog.h>
 /*----------------------------------------------------------------------------*/
+#ifndef BOARD_LED_1
+#  define BOARD_LED_1 BOARD_LED_0
+#endif
+/*----------------------------------------------------------------------------*/
 int main(void)
 {
   boardSetupClockExt();
@@ -15,15 +19,18 @@ int main(void)
   pinInput(input);
   pinSetPull(input, BOARD_BUTTON_INV ? PIN_PULLUP : PIN_PULLDOWN);
 
-  const struct Pin led = pinInit(BOARD_LED);
-  pinOutput(led, !BOARD_LED_INV);
+  const struct Pin failLed = pinInit(BOARD_LED_1);
+  pinOutput(failLed, !BOARD_LED_INV);
+
+  const struct Pin bootLed = pinInit(BOARD_LED_0);
+  pinOutput(bootLed, !BOARD_LED_INV);
   mdelay(100);
-  pinToggle(led);
+  pinToggle(bootLed);
 
   struct Watchdog * const wdt = boardSetupWdt(false);
 
   if (watchdogFired(wdt))
-    pinToggle(led);
+    pinToggle(failLed);
 
   while (1)
   {

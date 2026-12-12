@@ -12,11 +12,11 @@
 #include <uv.h>
 #include <stdlib.h>
 /*----------------------------------------------------------------------------*/
-#define SEQUENCE_ITERATIONS  3
-#define TASK_COUNT           3
-#define DELAY_1_MS           20
-#define DELAY_2_MS           40
-#define WAIT_TIMEOUT_MS      5000
+#define SEQUENCE_ITERATIONS 3
+#define TASK_COUNT          3
+#define DELAY_1_MS          20
+#define DELAY_2_MS          40
+#define WAIT_TIMEOUT_MS     5000
 /*----------------------------------------------------------------------------*/
 struct Context
 {
@@ -210,6 +210,11 @@ START_TEST(testTaskQueueEdges)
   deinit(timer);
 }
 END_TEST
+/*----------------------------------------------------------------------------*/
+WqCounter wqGetTime(void)
+{
+  return (WqCounter)(uv_hrtime() / 1000);
+}
 /*----------------------------------------------------------------------------*/
 int main(int, char *[])
 {

@@ -11,10 +11,10 @@
 #include <uv.h>
 #include <stdlib.h>
 /*----------------------------------------------------------------------------*/
-#define MAX_ITERATIONS   10
-#define MAX_TIMERS       4
-#define TICKS_PER_QUANTA 11
-#define WAIT_TIMEOUT_MS  5000
+#define MAX_ITERATIONS    10
+#define MAX_TIMERS        4
+#define TICKS_PER_QUANTA  11
+#define WAIT_TIMEOUT_MS   5000
 /*----------------------------------------------------------------------------*/
 static const uint32_t testTaskPeriods[] = {TICKS_PER_QUANTA, 17, 29, 41, 401};
 

@@ -6,6 +6,7 @@
 
 #include "board.h"
 #include "sct_sof.h"
+#include <halm/core/cortex/swo.h>
 #include <halm/delay.h>
 #include <halm/generic/buffering_proxy.h>
 #include <halm/platform/lpc/adc.h>
@@ -1230,6 +1231,17 @@ struct Interface *boardSetupSpim(struct Timer *timer)
   }
 
   struct Interface * const interface = init(Spifi, &spifiConfig);
+  assert(interface != nullptr);
+  return interface;
+}
+/*----------------------------------------------------------------------------*/
+struct Interface *boardSetupSwo()
+{
+  const struct SwoConfig swoConfig = {
+      .rate = 1000000
+  };
+
+  struct Interface * const interface = init(Swo, &swoConfig);
   assert(interface != nullptr);
   return interface;
 }

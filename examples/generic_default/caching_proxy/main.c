@@ -34,8 +34,8 @@ static void callbackHandler(void *argument)
 /*----------------------------------------------------------------------------*/
 static void fillSector(uint8_t *buffer, uint32_t pattern)
 {
-  for (size_t index = 0; index < SECTOR_SIZE; ++index)
-    buffer[index] = (uint8_t)(pattern * 7 + index);
+  for (size_t i = 0; i < SECTOR_SIZE; ++i)
+    buffer[i] = (uint8_t)(pattern * 7 + i);
 }
 /*----------------------------------------------------------------------------*/
 static uint32_t getCounter(void *interface, int parameter)

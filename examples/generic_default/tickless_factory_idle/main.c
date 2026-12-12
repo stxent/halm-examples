@@ -11,12 +11,12 @@
 #include <uv.h>
 #include <stdlib.h>
 /*----------------------------------------------------------------------------*/
-#define MAX_ITERATIONS   11
-#define MAX_TIMERS       3
-#define TICKS_PER_LOOP   100
-#define TICKS_PER_QUANTA 11
-#define TICKS_PER_WRAP   1000
-#define WAIT_TIMEOUT_MS  5000
+#define MAX_ITERATIONS    11
+#define MAX_TIMERS        3
+#define TICKS_PER_LOOP    100
+#define TICKS_PER_QUANTA  11
+#define TICKS_PER_WRAP    1000
+#define WAIT_TIMEOUT_MS   5000
 /*----------------------------------------------------------------------------*/
 struct Context
 {
