@@ -20,7 +20,7 @@ int main(void)
   pinSetPull(input, BOARD_BUTTON_INV ? PIN_PULLUP : PIN_PULLDOWN);
 
   const struct Pin failLed = pinInit(BOARD_LED_1);
-  pinOutput(failLed, !BOARD_LED_INV);
+  pinOutput(failLed, BOARD_LED_INV);
 
   const struct Pin bootLed = pinInit(BOARD_LED_0);
   pinOutput(bootLed, !BOARD_LED_INV);
