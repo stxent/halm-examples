@@ -141,7 +141,7 @@ static long int findPllConfig(unsigned long input, unsigned long target,
         MIN(32, (ccoFrequency + target - 1) / target);
     const unsigned int lowerDivPow = 31 - countLeadingZeros32(lowerDiv);
 
-    for (unsigned int d = 1 << lowerDivPow; d <= upperDiv; d <<= 1)
+    for (unsigned int d = 1U << lowerDivPow; d <= upperDiv; d <<= 1)
     {
       const unsigned long currentError =
           labs((long int)(ccoFrequency / d) - (long int)target);

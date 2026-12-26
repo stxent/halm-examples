@@ -64,9 +64,9 @@ static enum Result tmrInit(void *object, const void *configBase)
     return E_BUSY;
   if (!sctAllocateEvent(&timer->base, &timer->reset))
     return E_BUSY;
-  timer->base.mask = (1 << timer->conversion)
-      | (1 << timer->memory)
-      | (1 << timer->reset);
+  timer->base.mask = (1U << timer->conversion)
+      | (1U << timer->memory)
+      | (1U << timer->reset);
 
   /* Disable the timer before any configuration is done */
   reg->CTRL_PART[part] = CTRL_HALT;
@@ -86,7 +86,7 @@ static enum Result tmrInit(void *object, const void *configBase)
       | EVCTRL_COMBMODE(COMBMODE_MATCH)
       | EVCTRL_DIRECTION(DIRECTION_INDEPENDENT);
   reg->EV[timer->conversion].STATE = 0x00000001;
-  reg->REGMODE_PART[part] &= ~(1 << timer->conversion);
+  reg->REGMODE_PART[part] &= ~(1U << timer->conversion);
 
   timer->adc = config->adc;
   switch (timer->adc)
@@ -110,8 +110,8 @@ static enum Result tmrInit(void *object, const void *configBase)
 
     reg->OUTPUTDIRCTRL &= ~OUTPUTDIRCTRL_SETCLR_MASK(adcIndex);
     reg->RES &= ~RES_OUTPUT_MASK(adcIndex);
-    reg->OUT[adcIndex].CLR = 1 << timer->memory;
-    reg->OUT[adcIndex].SET = 1 << timer->conversion;
+    reg->OUT[adcIndex].CLR = 1U << timer->memory;
+    reg->OUT[adcIndex].SET = 1U << timer->conversion;
   }
 
   /* Configure memory transfer event */
@@ -122,18 +122,18 @@ static enum Result tmrInit(void *object, const void *configBase)
       | EVCTRL_COMBMODE(COMBMODE_MATCH)
       | EVCTRL_DIRECTION(DIRECTION_INDEPENDENT);
   reg->EV[timer->memory].STATE = 0x00000001;
-  reg->REGMODE_PART[part] &= ~(1 << timer->memory);
+  reg->REGMODE_PART[part] &= ~(1U << timer->memory);
 
   timer->dma = config->dma;
   switch (timer->dma)
   {
     case SCTADC_DMA_0:
       timer->dmaOutput = SCT_OUTPUT_NONE;
-      reg->DMAREQ0 |= 1 << timer->memory;
+      reg->DMAREQ0 |= 1U << timer->memory;
       break;
     case SCTADC_DMA_1:
       timer->dmaOutput = SCT_OUTPUT_NONE;
-      reg->DMAREQ1 |= 1 << timer->memory;
+      reg->DMAREQ1 |= 1U << timer->memory;
       break;
     case SCTADC_DMA_OUTPUT_2:
       timer->dmaOutput = SCT_OUTPUT_2;
@@ -153,8 +153,8 @@ static enum Result tmrInit(void *object, const void *configBase)
 
     reg->OUTPUTDIRCTRL &= ~OUTPUTDIRCTRL_SETCLR_MASK(dmaIndex);
     reg->RES &= ~RES_OUTPUT_MASK(dmaIndex);
-    reg->OUT[dmaIndex].CLR = 1 << timer->reset;
-    reg->OUT[dmaIndex].SET = 1 << timer->memory;
+    reg->OUT[dmaIndex].CLR = 1U << timer->reset;
+    reg->OUT[dmaIndex].SET = 1U << timer->memory;
   }
 
   /* Configure reset event */
@@ -165,12 +165,12 @@ static enum Result tmrInit(void *object, const void *configBase)
       | EVCTRL_COMBMODE(COMBMODE_MATCH)
       | EVCTRL_DIRECTION(DIRECTION_INDEPENDENT);
   reg->EV[timer->reset].STATE = 0x00000001;
-  reg->REGMODE_PART[part] &= ~(1 << timer->reset);
+  reg->REGMODE_PART[part] &= ~(1U << timer->reset);
 
   /* Reset current state */
   reg->STATE_PART[part] = 0;
   /* Enable timer clearing on allocated event */
-  reg->LIMIT_PART[part] = 1 << timer->reset;
+  reg->LIMIT_PART[part] = 1U << timer->reset;
 
   /* By default the timer is disabled */
   return E_OK;
@@ -191,10 +191,10 @@ static void tmrDeinit(void *object)
   switch (timer->dma)
   {
     case SCTADC_DMA_0:
-      reg->DMAREQ0 &= ~(1 << timer->memory);
+      reg->DMAREQ0 &= ~(1U << timer->memory);
       break;
     case SCTADC_DMA_1:
-      reg->DMAREQ1 &= ~(1 << timer->memory);
+      reg->DMAREQ1 &= ~(1U << timer->memory);
       break;
     default:
       break;
@@ -282,7 +282,7 @@ static void tmrSetOverflow(void *object, uint32_t overflow)
   LPC_SCT_Type * const reg = timer->base.reg;
   const unsigned int part = timer->base.part == SCT_HIGH;
 
-  assert(overflow < (1 << 16));
+  assert(overflow <= UINT16_MAX + 1);
 
   reg->CTRL_PART[part] |= CTRL_STOP;
   reg->MATCH_PART[timer->reset][part] = overflow - 1;

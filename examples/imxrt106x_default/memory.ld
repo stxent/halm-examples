@@ -8,9 +8,8 @@ EXTERN(vector_table)
 
 MEMORY
 {
-  /*ROM (rx)    : ORIGIN = ${ROM_ORIGIN}, LENGTH = ${ROM_LENGTH}*/
-  ROM (rx)    : ORIGIN = 0x60000000, LENGTH = 2M
-  RAM (rwx)   : ORIGIN = 0x20200000, LENGTH = 512K
+  ROM (rx)    : ORIGIN = ${ROM_ORIGIN}, LENGTH = ${ROM_LENGTH}
+  RAM (rwx)   : ORIGIN = ${RAM_ORIGIN}, LENGTH = ${RAM_LENGTH}
 
   AIPS1 (rw)  : ORIGIN = 0x40000000, LENGTH = 1M
   AIPS2 (rw)  : ORIGIN = 0x40100000, LENGTH = 1M

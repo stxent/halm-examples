@@ -7,15 +7,15 @@ include(CheckLanguage)
 include(ExternalProject)
 
 # Build options
-option(BUILD_TESTING "Enable testing support." OFF)
-option(USE_BIN "Convert executables to Binary format." ON)
-option(USE_HEX "Convert executables to Intel HEX format." OFF)
-option(USE_DFU "Enable memory layout compatible with a bootloader." OFF)
-option(USE_LTO "Enable Link Time Optimization." OFF)
+option(BUILD_TESTING "Build and enable the test suite." OFF)
+option(USE_BIN "Generate raw binary output from executables." ON)
+option(USE_HEX "Generate Intel HEX output from executables." OFF)
+option(USE_DFU "Configure memory layout for bootloader compatibility." OFF)
+option(USE_LTO "Enable link-time optimization." OFF)
 
-option(TARGET_NOR "Use external NOR Flash for an artifact if available." OFF)
-option(TARGET_SDRAM "Use external SDRAM for an artifact if available." OFF)
-option(TARGET_SRAM "Use internal or external SRAM for an artifact if available." OFF)
+option(TARGET_NOR "Link and place the executable in external NOR flash, if available." OFF)
+option(TARGET_SDRAM "Link and place the executable in external SDRAM, if available." OFF)
+option(TARGET_SRAM "Link and place the executable in internal or external SRAM, if available." OFF)
 
 set(KCONFIG_DEFCONFIG "defconfig" CACHE STRING "Command that will be used as a Kconfig file generator.")
 set(PATH_XCORE "${PROJECT_SOURCE_DIR}/xcore")

@@ -1,0 +1,113 @@
+/*
+ * {{group.name}}/{{group.alias}}/main.c
+ * Automatically generated file
+ */
+
+#include "board.h"
+#include <halm/delay.h>
+#include <halm/timer.h>
+#include <xcore/interface.h>
+#include <xcore/memory.h>
+#include <assert.h>
+#include <stdio.h>
+/*---------------------------------------------------------------------------*/
+#define DEVICE_RATE   400000
+#define ADDRESS_FIRST 0x08
+#define ADDRESS_LAST  0x77
+/*---------------------------------------------------------------------------*/
+static void onTimerOverflow(void *argument)
+{
+  *(bool *)argument = true;
+}
+/*---------------------------------------------------------------------------*/
+static bool probeAddress(struct Interface *interface, uint32_t address,
+    bool zerocopy)
+{
+  [[maybe_unused]] enum Result res;
+
+  res = ifSetParam(interface, IF_ADDRESS, &address);
+  assert(res == E_OK);
+  res = ifSetParam(interface, IF_RATE, &(uint32_t){DEVICE_RATE});
+  assert(res == E_OK);
+  res = ifSetParam(interface, zerocopy ? IF_ZEROCOPY : IF_BLOCKING, nullptr);
+  assert(res == E_OK);
+
+  /* A zero-length transfer transmits the address byte only */
+  ifWrite(interface, nullptr, 0);
+
+  if (zerocopy)
+    udelay(2 * 9 * 1000 / (DEVICE_RATE / 1000));
+
+  /* An acknowledged address completes the transfer without an error */
+  return ifGetParam(interface, IF_STATUS, nullptr) == E_OK;
+}
+/*---------------------------------------------------------------------------*/
+int main(void)
+{
+  static const bool testZerocopyMode = true;
+  static const uint32_t testUartRate = 19200;
+  static const char header[] =
+      "    0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f\r\n";
+
+  [[maybe_unused]] enum Result res;
+  bool event = true;
+
+  boardSetupClockPll();
+
+  const struct Pin led = pinInit(BOARD_LED);
+  pinOutput(led, BOARD_LED_INV);
+
+{%- if config.I2C_DMA is defined and config.I2C_DMA %}
+
+  struct Interface * const i2c = boardSetupI2CDma();
+{%- else %}
+
+  struct Interface * const i2c = boardSetupI2C();
+{%- endif %}
+
+  struct Interface * const serial = boardSetupSerial();
+  res = ifSetParam(serial, IF_RATE, &testUartRate);
+  assert(res == E_OK);
+
+  /* The first scan is started immediately */
+  struct Timer * const timer = boardSetupTimer();
+  timerSetOverflow(timer, timerGetFrequency(timer) * 5);
+  timerSetCallback(timer, onTimerOverflow, &event);
+  timerEnable(timer);
+
+  while (1)
+  {
+    while (!event)
+      barrier();
+    event = false;
+
+    pinWrite(led, !BOARD_LED_INV);
+    ifWrite(serial, header, sizeof(header) - 1);
+
+    /* Probe every valid 7-bit address, one grid row at a time */
+    for (uint32_t row = 0; row < 0x80; row += 0x10)
+    {
+      char text[64];
+      char *iter = text;
+
+      iter += sprintf(iter, "%02x: ", (unsigned int)row);
+
+      for (uint32_t address = row; address < row + 16; ++address)
+      {
+        if (address < ADDRESS_FIRST || address > ADDRESS_LAST)
+          iter += sprintf(iter, "   ");
+        else if (probeAddress(i2c, address, testZerocopyMode))
+          iter += sprintf(iter, "%02x ", (unsigned int)address);
+        else
+          iter += sprintf(iter, "-- ");
+      }
+
+      iter += sprintf(iter, "\r\n");
+      ifWrite(serial, text, iter - text);
+    }
+
+    pinWrite(led, BOARD_LED_INV);
+  }
+
+  return 0;
+}

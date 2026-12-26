@@ -57,7 +57,7 @@ int main(void)
     for (size_t i = 0; i < ARRAY_SIZE(leds); ++i)
     {
       if (pinValid(leds[i]))
-        pinWrite(leds[i], (state & (1 << i)) ? !BOARD_LED_INV : BOARD_LED_INV);
+        pinWrite(leds[i], (state & (1U << i)) ? !BOARD_LED_INV : BOARD_LED_INV);
     }
   }
 

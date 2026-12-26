@@ -71,9 +71,9 @@ static void interruptHandler(void *object)
   LPC_SCT_Type * const reg = timer->base.reg;
   const uint32_t evflag = reg->EVFLAG;
 
-  reg->EVFLAG = (1 << timer->i2sEvent) | (1 << timer->usbEvent);
+  reg->EVFLAG = (1U << timer->i2sEvent) | (1U << timer->usbEvent);
 
-  if (evflag & (1 << timer->i2sEvent))
+  if (evflag & (1U << timer->i2sEvent))
   {
     const uint16_t value = reg->CAP_PART[timer->i2sEvent][part];
 
@@ -83,7 +83,7 @@ static void interruptHandler(void *object)
     timer->mwsValid = true;
   }
 
-  if (evflag & (1 << timer->usbEvent))
+  if (evflag & (1U << timer->usbEvent))
   {
     const uint16_t value = reg->CAP_PART[timer->usbEvent][part];
 
@@ -134,7 +134,7 @@ static enum Result tmrInit(void *object, const void *configBase)
     return E_BUSY;
   if (!sctAllocateEvent(&timer->base, &timer->usbEvent))
     return E_BUSY;
-  timer->base.mask = (1 << timer->i2sEvent) | (1 << timer->usbEvent);
+  timer->base.mask = (1U << timer->i2sEvent) | (1U << timer->usbEvent);
 
   timer->base.handler = interruptHandler;
   timer->rate = 0;
@@ -174,8 +174,8 @@ static enum Result tmrInit(void *object, const void *configBase)
       | EVCTRL_COMBMODE(COMBMODE_IO)
       | EVCTRL_DIRECTION(DIRECTION_INDEPENDENT);
   reg->EV[timer->i2sEvent].STATE = 0x00000001;
-  reg->REGMODE_PART[part] |= 1 << timer->i2sEvent;
-  reg->CAPCTRL_PART[timer->i2sEvent][part] = 1 << timer->i2sEvent;
+  reg->REGMODE_PART[part] |= 1U << timer->i2sEvent;
+  reg->CAPCTRL_PART[timer->i2sEvent][part] = 1U << timer->i2sEvent;
 
   /* Configure USB event */
   reg->EV[timer->usbEvent].CTRL =
@@ -186,12 +186,12 @@ static enum Result tmrInit(void *object, const void *configBase)
       | EVCTRL_COMBMODE(COMBMODE_IO)
       | EVCTRL_DIRECTION(DIRECTION_INDEPENDENT);
   reg->EV[timer->usbEvent].STATE = 0x00000001;
-  reg->REGMODE_PART[part] |= 1 << timer->usbEvent;
-  reg->CAPCTRL_PART[timer->usbEvent][part] = 1 << timer->usbEvent;
+  reg->REGMODE_PART[part] |= 1U << timer->usbEvent;
+  reg->CAPCTRL_PART[timer->usbEvent][part] = 1U << timer->usbEvent;
 
   /* Clear pending requests and enable interrupts */
-  reg->EVFLAG = (1 << timer->i2sEvent) | (1 << timer->usbEvent);
-  reg->EVEN |= (1 << timer->i2sEvent) | (1 << timer->usbEvent);
+  reg->EVFLAG = (1U << timer->i2sEvent) | (1U << timer->usbEvent);
+  reg->EVEN |= (1U << timer->i2sEvent) | (1U << timer->usbEvent);
 
   /* Reset current state */
   reg->STATE_PART[part] = 0;
@@ -215,7 +215,7 @@ static void tmrDeinit(void *object)
   reg->LIMIT_PART[part] = 0;
 
   /* Disable interrupt requests */
-  reg->EVEN &= ~((1 << timer->i2sEvent) | (1 << timer->usbEvent));
+  reg->EVEN &= ~((1U << timer->i2sEvent) | (1U << timer->usbEvent));
 
   /* Disable capture events */
   reg->CAPCTRL_PART[timer->i2sEvent][part] = 0;

@@ -34,6 +34,7 @@ set(TEMPLATES_LIST
         dma_memcopy
         flash
         i2c
+        i2c_scan
         i2c_slave
         i2s_echo
         i2s_tone
